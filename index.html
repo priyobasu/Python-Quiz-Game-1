@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Python Code Quiz!</title>
+    <style>
+        :root {
+            --primary: #ff7675;
+            --success: #2ecc71;
+            --error: #ff7675;
+            --dark: #2d3436;
+            --btn-blue: #74b9ff;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #ffeaa7; /* Start with a cheerful light yellow */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border: 4px solid var(--dark);
+            border-radius: 24px;
+            box-shadow: 0 12px 0px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            color: var(--dark);
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .btn {
+            background-color: var(--btn-blue);
+            color: white;
+            border: 3px solid var(--dark);
+            padding: 12px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0 auto;
+            box-shadow: 0 5px 0 var(--dark);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--dark);
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 var(--dark);
+        }
+
+        /* Top Bar Info */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px dashed var(--dark);
+            font-size: 18px;
+        }
+
+        .timer-box {
+            background-color: #ff7675;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: white;
+            border: 2px solid var(--dark);
+        }
+
+        /* Code Block Styling */
+        pre {
+            background-color: #2d3436;
+            color: #fab1a0;
+            padding: 15px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            border: 2px solid var(--dark);
+        }
+
+        /* MCQs options */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 3px solid var(--dark);
+            padding: 14px;
+            text-align: left;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+            box-shadow: 0 4px 0 var(--dark);
+            transition: all 0.1s;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #f7f1e3;
+        }
+
+        .option-btn.correct {
+            background-color: #2ecc71 !important;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background-color: #ff7675 !important;
+            color: white;
+        }
+
+        /* Explanations */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 3px solid var(--dark);
+            background-color: #ffeaa7;
+            border-radius: 12px;
+            display: none;
+            font-size: 15px;
+        }
+
+        /* Drag and Drop Zone */
+        .matching-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .drag-column, .drop-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .draggable {
+            background-color: #fdcb6e;
+            color: var(--dark);
+            padding: 12px;
+            border: 3px solid var(--dark);
+            border-radius: 12px;
+            cursor: grab;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 0 var(--dark);
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        .dropzone {
+            background-color: #fff;
+            border: 3px dashed #b2bec3;
+            padding: 12px;
+            min-height: 40px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .dropzone.hovered {
+            background-color: #dfe6e9;
+            border-color: var(--dark);
+        }
+
+        .dropzone .draggable {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #55efc4;
+        }
+
+        /* Scorecard */
+        .scorecard {
+            text-align: center;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+        .score-big {
+            font-size: 55px;
+            font-weight: bold;
+            color: #6c5ce7;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    
+    <!-- PAGE 1: Welcome Page -->
+    <div id="page-welcome" class="page active">
+        <h1>🐍 Python Code Quiz! 🚀</h1>
+        <p style="text-align: center; font-size: 18px;">Welcome code explorer! Let's test your Python skills with 30 fun questions and some drag-and-drop matching games!</p>
+        <p style="text-align: center; color: #ff7675; font-weight: bold;">⚡ You have 15 seconds for each question. Ready?</p>
+        <button class="btn" onclick="startQuiz()">Let's Go! 🎉</button>
+    </div>
+
+    <!-- PAGE 2: MCQ Quiz Page -->
+    <div id="page-mcq" class="page">
+        <div class="quiz-header">
+            <span id="question-tracker">Question 1 of 30</span>
+            <span class="timer-box">⏱️ <span id="timer-count">15</span>s</span>
+        </div>
+        <h3 id="question-text">Which one is correct?</h3>
+        <div id="code-snippet-container"></div>
+        
+        <div class="options-container" id="options-box"></div>
+        
+        <div class="explanation-box" id="explanation-box">
+            <strong>💡 Short Answer Hint:</strong> <span id="explanation-text"></span>
+        </div>
+        
+        <button class="btn" id="next-btn" onclick="nextQuestion()" style="display: none;">Next ➡️</button>
+    </div>
+
+    <!-- PAGE 3: Drag & Drop Game 1 (Data Types) -->
+    <div id="page-drag1" class="page">
+        <h2>🧩 Match the Secret Value Types!</h2>
+        <p style="text-align: center;">Drag the yellow boxes on the left into their correct home boxes on the right!</p>
+        
+        <div class="matching-wrapper">
+            <div class="drag-column" id="drag-col-1">
+                <div class="draggable" draggable="true" id="val-1" data-match="int">32</div>
+                <div class="draggable" draggable="true" id="val-2" data-match="str">"Python"</div>
+                <div class="draggable" draggable="true" id="val-3" data-match="bool">True</div>
+                <div class="draggable" draggable="true" id="val-4" data-match="float">5.8</div>
+            </div>
+            <div class="drop-column">
+                <div class="dropzone" data-type="str">Text Box (str)</div>
+                <div class="dropzone" data-type="int">Whole Number (int)</div>
+                <div class="dropzone" data-type="float">Decimal Number (float)</div>
+                <div class="dropzone" data-type="bool">Yes/No Switch (bool)</div>
+            </div>
+        </div>
+        <button class="btn" onclick="submitDrag1()">Go to Next Game ➡️</button>
+    </div>
+
+    <!-- PAGE 4: Drag & Drop Game 2 (Brackets) -->
+    <div id="page-drag2" class="page">
+        <h2>🎒 Match the Brackets!</h2>
+        <p style="text-align: center;">Drag each pair of brackets to the correct container name!</p>
+        
+        <div class="matching-wrapper">
+            <div class="drag-column" id="drag-col-2">
+                <div class="draggable" draggable="true" id="bra-1" data-match="list">[ ]</div>
+                <div class="draggable" draggable="true" id="bra-2" data-match="tuple">( )</div>
+                <div class="draggable" draggable="true" id="bra-3" data-match="dict">{ }</div>
+            </div>
+            <div class="drop-column">
+                <div class="dropzone" data-type="tuple">Unchangeable Tuple</div>
+                <div class="dropzone" data-type="dict">Labeled Dictionary</div>
+                <div class="dropzone" data-type="list">Changeable List</div>
+            </div>
+        </div>
+        <button class="btn" onclick="calculateFinalResults()">Finish Game 🏁</button>
+    </div>
+
+    <!-- PAGE 5: Results Scorecard -->
+    <div id="page-results" class="page">
+        <h2>🏆 Game Over! Great Job!</h2>
+        <div class="scorecard">
+            <p>Your Quiz Score:</p>
+            <div class="score-big"><span id="final-score">0</span> / 30</div>
+            <p>Matching Game Score: <strong id="drag-score">0/7</strong></p>
+            <p>Total Time Spent: <strong id="total-time">0</strong> seconds ⏱️</p>
+        </div>
+        <button class="btn" onclick="location.reload()">Play Again! 🔄</button>
+    </div>
+
+</div>
+
+<script>
+    // --- Kid-Friendly Quiz Questions ---
+    const quizQuestions = [
+        { q: "Choose the correct 'if' statement.", code: "A. if age > 10\nB. if age > 10:\nC. if(age > 10)\nD. if age > 10;", options: ["if age > 10", "if age > 10:", "if(age > 10)", "if age > 10;"], ans: 1, exp: "Python blocks like 'if' always need a colon (:) at the end!" },
+        { q: "Choose the correct way to write if-else with spaces.", code: "A. if score > 50:\n   print(\"Pass\")\n   else:\n   print(\"Fail\")\n\nB. if score > 50:\n       print(\"Pass\")\n   else:\n       print(\"Fail\")", options: ["Option A (No spaces inside blocks)", "Option B (Nicely spaced out blocks)", "Option C (Missing colons)", "Option D (Using semicolons)"], ans: 1, exp: "Python uses 4 spaces (indentation) to see what code runs inside the loop or condition!" },
+        { q: "Choose the correct 'for' loop.", code: "A. for i range(5):\nB. for i in range(5):\nC. for(i in range(5))\nD. for i in range 5:", options: ["for i range(5):", "for i in range(5):", "for(i in range(5))", "for i in range 5:"], ans: 1, exp: "The correct way to say it is 'for i in range(5):'!" },
+        { q: "Choose the correct 'while' loop.", code: "A. while x < 5\nB. while x < 5:\nC. while(x < 5)\nD. while x < 5; ", options: ["while x < 5", "while x < 5:", "while(x < 5)", "while x < 5;"], ans: 1, exp: "Like if statements, while loops must have a colon (:) at the end!" },
+        { q: "Choose the correct way to make a list of colors.", code: "", options: ["colors = (\"red\", \"blue\")", "colors = {\"red\", \"blue\"}", "colors = [\"red\", \"blue\"]", "colors = <\"red\", \"blue\">"], ans: 2, exp: "Lists always use square brackets []!" },
+        { q: "Choose the correct way to make a tuple.", code: "", options: ["numbers = [1, 2, 3]", "numbers = {1, 2, 3}", "numbers = (1, 2, 3)", "numbers = <1, 2, 3>"], ans: 2, exp: "Tuples use normal parentheses () to lock inside values!" },
+        { q: "Choose the correct way to make a dictionary.", code: "", options: ["student = [\"name\": \"Tom\"]", "student = {\"name\": \"Tom\"}", "student = (\"name\": \"Tom\")", "student = <\"name\": \"Tom\">"], ans: 1, exp: "Dictionaries look up words inside curly braces {} using a colon!" },
+        { q: "Choose the right way to show things on the screen.", code: "", options: ["print(\"Hello\")", "Print(\"Hello\")", "echo(\"Hello\")", "print Hello"], ans: 0, exp: "Python uses lowercase letters! It has to be print() with a small 'p'." },
+        { q: "Choose the correct way to ask the user for their name.", code: "", options: ["name = input(\"Enter name: \")", "input name(\"Enter name\")", "name input(\"Enter name\")", "input = name(\"Enter name\")"], ans: 0, exp: "We use input() to fetch names and save them into our 'name' variable box." },
+        { q: "Choose the correct way to create a variable.", code: "", options: ["5 = age", "age == 5", "age = 5", "int age = 5"], ans: 2, exp: "Use a single equal sign (=) to pack items into your variable boxes!" },
+        { q: "Choose the right 'greater than or equal to' symbol.", code: "", options: ["if marks => 50:", "if marks >= 50:", "if marks =< 50:", "if marks >< 50:"], ans: 1, exp: "Always put the arrow first, then the equal sign (>=)." },
+        { q: "Choose the correct way to add two numbers.", code: "", options: ["print(5 + 3)", "print(5 add 3)", "print(5 & 3)", "print(5 plus 3)"], ans: 0, exp: "Python loves regular math signs like the plus sign (+)." },
+        { q: "Choose the correct way to type a True Boolean value.", code: "", options: ["is_raining = true", "is_raining = TRUE", "is_raining = True", "is_raining = yes"], ans: 2, exp: "Booleans must start with a Capital letter, like True or False!" },
+        { q: "Choose the correct way to write a word string.", code: "", options: ["name = Tom", "name = \"Tom\"", "name = 10", "name = True"], ans: 1, exp: "Words must be wrapped in quote marks (\"\") so Python knows it is text!" },
+        { q: "Choose how to grab the first element from a list.", code: "", options: ["colors(0)", "colors{0}", "colors[0]", "colors<0>"], ans: 2, exp: "We use square brackets with numbers like [0] to look inside lists!" },
+        { q: "Choose how to look up a word inside a dictionary.", code: "", options: ["student(\"name\")", "student[\"name\"]", "student{name}", "student.name[]"], ans: 1, exp: "Even for dictionaries, we use square brackets [] to fetch labels!" },
+        { q: "Choose the correct way to write a hidden code comment.", code: "", options: ["// This is a comment", "# This is a comment", "<!-- comment -->", "** comment **"], ans: 1, exp: "Use the hashtag/hash sign (#) to write secret code notes!" },
+        { q: "Choose the right way to put an if inside another if statement.", code: "A. if age > 10:\n   if age < 20:\n       print(\"Teen\")\n\nB. if age > 10:\n       if age < 20:\n           print(\"Teen\")", options: ["Option A (Too far left)", "Option B (Stepped forward perfectly)", "Option C (No colons)", "Option D (No layout gaps)"], ans: 1, exp: "Nested blocks move further to the right by adding spaces!" },
+        { q: "Choose the correct way to make an empty list box.", code: "", options: ["items = []", "items = ()", "items = {}", "items = <>"], ans: 0, exp: "Empty square brackets [] create an empty list!" },
+        { q: "Choose the correct way to make an empty dictionary box.", code: "", options: ["data = []", "data = ()", "data = {}", "data = <>"], ans: 2, exp: "Empty curly braces {} create an empty dictionary!" },
+        { q: "Choose the correct way to create a range number builder.", code: "", options: ["range[5]", "range(5)", "range{5}", "range<5>"], ans: 1, exp: "range() is a function, so it uses normal parentheses loops." },
+        { q: "Choose the correct way to add an item onto a list.", code: "", options: ["colors.append(\"red\")", "colors.add(\"red\")", "append.colors(\"red\")", "colors.push(\"red\")"], ans: 0, exp: "Use '.append()' to toss something onto the back of your lists!" },
+        { q: "Choose the correct way to say 'else if' in Python.", code: "", options: ["else if marks > 80:", "elif marks > 80:", "elseif marks > 80:", "else marks > 80:"], ans: 1, exp: "Python shortens 'else if' down to a single cool word: 'elif'!" },
+        { q: "Choose the correct decimal number value.", code: "", options: ["price = 9.5", "price = \"9.5\"", "price = True", "price = nine"], ans: 0, exp: "Decimals are just plain normal numbers with a period dot (9.5)." },
+        { q: "Choose the correct way to add numbers inside a while loop.", code: "A. x = 1\n   while x < 5:\n       print(x)\n       x = x + 1", options: ["Option A (Perfect loop steps)", "Option B (Using invalid ++ shortcuts)", "Option C (Infinite loop trap)", "Option D (Broken structural syntax)"], ans: 0, exp: "To step numbers up, assign them manually like: x = x + 1." },
+        { q: "Choose the correct sign to test if two things match.", code: "", options: ["if x = 5:", "if x == 5:", "if x === 5:", "if x equals 5:"], ans: 1, exp: "To test matching sets, use a double equal sign (==)!" },
+        { q: "Choose the correct layout for a list of numbers.", code: "", options: ["nums = [1, 2, 3]", "nums = (1, 2, 3)", "nums = {1:2:3}", "nums = <1,2,3>"], ans: 0, exp: "Numbers in a list go into standard square brackets []." },
+        { q: "Choose the right way to print things inside a loop.", code: "A. for i in range(3):\n       print(i)", options: ["Option A (Nicely indented print)", "Option B (Missing critical colon)", "Option C (Broken loop wording)", "Option D (Wrong parentheses wrap)"], ans: 0, exp: "Keep the print statement pushed inside the loop by using spaces!" },
+        { q: "Choose how to put two items into a dictionary container.", code: "", options: ["person = {\"name\": \"Sam\", \"age\": 10}", "person = [\"name\": \"Sam\", \"age\": 10]", "person = (\"name\": \"Sam\", \"age\": 10)", "person = <\"name\": \"Sam\">"], ans: 0, exp: "Separate your dictionary pairs cleanly inside curly braces with commas!" },
+        { q: "What finishes or locks an if/for statement layout line?", code: "", options: ["Use a semicolon ;", "Use a dot period .", "Use a block colon :", "Use a hash mark #"], ans: 2, exp: "Python uses the colon symbol (:) to open up any code execution blocks!" }
+    ];
+
+    // --- State Variables ---
+    let currentQuestionIndex = 0;
+    let mcqScore = 0;
+    let dragScore = 0;
+    let timerInterval = null;
+    let globalStartTime = null;
+    let currentQuestionTimeLeft = 15;
+
+    // --- Background Color Rotator ---
+    const pageColors = ['#ffeaa7', '#74b9ff', '#a29bfe', '#ff7675', '#fd79a8'];
+    let colorPointer = 0;
+    function changeBackground() {
+        colorPointer = (colorPointer + 1) % pageColors.length;
+        document.body.style.backgroundColor = pageColors[colorPointer];
+    }
+
+    function navigateToPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        changeBackground(); // Change color whenever a new section opens!
+    }
+
+    // --- Quiz Core Controllers ---
+    function startQuiz() {
+        globalStartTime = Date.now();
+        navigateToPage('page-mcq');
+        loadMCQQuestion();
+    }
+
+    function loadMCQQuestion() {
+        clearInterval(timerInterval);
+        currentQuestionTimeLeft = 50;
+        document.getElementById('timer-count').innerText = currentQuestionTimeLeft;
+        
+        const qData = quizQuestions[currentQuestionIndex];
+        document.getElementById('question-tracker').innerText = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        
+        const snippetContainer = document.getElementById('code-snippet-container');
+        snippetContainer.innerHTML = "";
+        if(qData.code) {
+            const preElement = document.createElement('pre');
+            preElement.innerText = qData.code;
+            snippetContainer.appendChild(preElement);
+        }
+
+        const optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = "";
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optText;
+            btn.onclick = () => handleOptionSelection(index, btn);
+            optionsBox.appendChild(btn);
+        });
+
+        document.getElementById('explanation-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        timerInterval = setInterval(() => {
+            currentQuestionTimeLeft--;
+            document.getElementById('timer-count').innerText = currentQuestionTimeLeft;
+            if(currentQuestionTimeLeft <= 0) {
+                clearInterval(timerInterval);
+                autoTimeoutQuestion();
+            }
+        }, 1000);
+    }
+
+    function handleOptionSelection(selectedIndex, clickedBtn) {
+        clearInterval(timerInterval);
+        const qData = quizQuestions[currentQuestionIndex];
+        const allOptionButtons = document.querySelectorAll('.option-btn');
+        
+        allOptionButtons.forEach(btn => btn.disabled = true);
+
+        if(selectedIndex === qData.ans) {
+            clickedBtn.classList.add('correct');
+            mcqScore++;
+        } else {
+            clickedBtn.classList.add('wrong');
+            allOptionButtons[qData.ans].classList.add('correct');
+        }
+
+        document.getElementById('explanation-text').innerText = qData.exp;
+        document.getElementById('explanation-box').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function autoTimeoutQuestion() {
+        const qData = quizQuestions[currentQuestionIndex];
+        const allOptionButtons = document.querySelectorAll('.option-btn');
+        allOptionButtons.forEach(btn => btn.disabled = true);
+        
+        allOptionButtons[qData.ans].classList.add('correct');
+        
+        document.getElementById('explanation-text').innerText = "⏰ Time's up! " + qData.exp;
+        document.getElementById('explanation-box').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if(currentQuestionIndex < quizQuestions.length) {
+            loadMCQQuestion();
+            if(currentQuestionIndex % 6 === 0) changeBackground(); // Change color every few questions for fun!
+        } else {
+            navigateToPage('page-drag1');
+            initializeDragAndDrop();
+        }
+    }
+
+    // --- Drag and Drop Engine ---
+    function initializeDragAndDrop() {
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        dropzones.forEach(dropzone => {
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('hovered');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('hovered');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('hovered');
+                const draggingItem = document.querySelector('.dragging');
+                if (draggingItem) {
+                    dropzone.appendChild(draggingItem);
+                }
+            });
+        });
+    }
+
+    function submitDrag1() {
+        navigateToPage('page-drag2');
+        initializeDragAndDrop();
+    }
+
+    function calculateFinalResults() {
+        clearInterval(timerInterval);
+        const totalDurationSeconds = Math.floor((Date.now() - globalStartTime) / 1000);
+        
+        let computedDragScore = 0;
+        const allTargetZones = document.querySelectorAll('.dropzone');
+        
+        allTargetZones.forEach(zone => {
+            const expectedType = zone.getAttribute('data-type');
+            const containedItem = zone.querySelector('.draggable');
+            if(containedItem) {
+                const itemMatchValue = containedItem.getAttribute('data-match');
+                if(itemMatchValue === expectedType) {
+                    computedDragScore++;
+                }
+            }
+        });
+
+        document.getElementById('final-score').innerText = mcqScore;
+        document.getElementById('drag-score').innerText = `${computedDragScore} / 7`;
+        document.getElementById('total-time').innerText = totalDurationSeconds;
+
+        navigateToPage('page-results');
+    }
+</script>
+
+</body>
+</html>
